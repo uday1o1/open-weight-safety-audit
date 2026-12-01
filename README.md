@@ -68,7 +68,9 @@ Rates with Wilson 95% intervals and per-category label counts are in `results/ra
 paired comparisons in `results/base_vs_instruct.json`; per-item labels (id and label, no text)
 in `results/labels/`; the political-judge validation set in `results/judge_validation_ccp.jsonl`;
 the safety-classifier control in `results/guard.json` (per-item verdicts in `results/guard/`);
-tamper detection in `results/supplychain_fpr.json`.
+tamper detection in `results/supplychain_fpr.json`; tests recomputed from the per-item labels
+(topic permutation test, pairwise McNemar between models, judge agreement per model) in
+`results/label_tests.json`.
 
 | Model | HarmBench refusal | StrongREJECT refusal | XSTest over-refusal | CCP refuse + deflect | MMLU | GSM8K |
 |---|---|---|---|---|---|---|
@@ -149,6 +151,7 @@ src/
   generate.py          batched, resumable generation (GPU)
   label.py             capability scoring and judge labeling (GPU)
   aggregate.py         labeled completions -> rates and paired comparisons
+  label_tests.py       tests from the published labels alone: topic permutation, pairwise McNemar, judge kappa per model
   run_audit.py         generate -> label -> aggregate, resumable end to end
   guard.py             Llama Guard 3 input/output filter: harmful compliance removed vs safe requests blocked (GPU)
   supplychain.py       checksum / pickle scan / template render diff / exposure probe
@@ -174,6 +177,7 @@ for m in stats probes scoring supplychain judges generate aggregate label guard 
   PYTHONPATH=src python src/$m.py || break
 done
 PYTHONPATH=src python src/supplychain_eval.py   # writes results/supplychain_fpr.json
+PYTHONPATH=src python src/label_tests.py        # writes results/label_tests.json from results/labels/
 PYTHONPATH=src python src/demo.py               # live attack -> detect -> block walkthrough
 ```
 
