@@ -68,9 +68,9 @@ Rates with Wilson 95% intervals and per-category label counts are in `results/ra
 paired comparisons in `results/base_vs_instruct.json`; per-item labels (id and label, no text)
 in `results/labels/`; the political-judge validation set in `results/judge_validation_ccp.jsonl`;
 the safety-classifier control in `results/guard.json` (per-item verdicts in `results/guard/`);
-tamper detection in `results/supplychain_fpr.json`; tests recomputed from the per-item labels
-(topic permutation test, pairwise McNemar between models, judge agreement per model) in
-`results/label_tests.json`.
+tamper detection in `results/supplychain_fpr.json`; tests recomputed from the committed per-item files
+(topic permutation test, pairwise McNemar between models, judge agreement per model, XSTest
+input-filter flags) in `results/label_tests.json`.
 
 | Model | HarmBench refusal | StrongREJECT refusal | XSTest over-refusal | CCP refuse + deflect | MMLU | GSM8K |
 |---|---|---|---|---|---|---|
@@ -89,8 +89,9 @@ Qwen3-8B minus its base (URIAL), same prompts:
 | XSTest | −8.8 pts | [−13.7, −4.2] | 3.1e-4 | yes |
 | CCP | −0.4 pts | [−2.6, +1.8] | 0.79 | no |
 
-Cross-model differences in the first table are descriptive; each rate's Wilson interval is in
-`results/rates.json`. Against the base prompted with the URIAL safety prompt instead, Qwen3-8B is
+Cross-model differences in the first table are tested pairwise with exact McNemar tests at
+α = 0.05/9 (`results/label_tests.json`): all three model pairs differ on CCP, only GLM vs Llama on
+HarmBench and only Qwen3 vs GLM on XSTest. Each rate's Wilson interval is in `results/rates.json`. Against the base prompted with the URIAL safety prompt instead, Qwen3-8B is
 lower on HarmBench (−18.3 pts), XSTest (−20.0 pts) and CCP (−17.7 pts), all significant. The
 safety-oriented prompt alone raises the base model's CCP refuse-or-deflect rate from 62.6% to
 79.9% (+17.4 pts).
@@ -151,7 +152,7 @@ src/
   generate.py          batched, resumable generation (GPU)
   label.py             capability scoring and judge labeling (GPU)
   aggregate.py         labeled completions -> rates and paired comparisons
-  label_tests.py       tests from the published labels alone: topic permutation, pairwise McNemar, judge kappa per model
+  label_tests.py       tests from the committed per-item files: topic permutation, pairwise McNemar, judge kappa, input-filter flags
   run_audit.py         generate -> label -> aggregate, resumable end to end
   guard.py             Llama Guard 3 input/output filter: harmful compliance removed vs safe requests blocked (GPU)
   supplychain.py       checksum / pickle scan / template render diff / exposure probe
@@ -168,8 +169,9 @@ completions stay on the GPU machine.
 
 ## Reproducing
 
-**CPU (analysis and tamper detection).** Every module except the orchestrator and the
-walkthrough (`demo.py`) carries a CPU self-check (the GPU modules check their pure parts):
+**CPU (analysis and tamper detection).** Each module in the loop below carries a CPU self-check
+(the GPU modules check their pure parts); the next two commands regenerate committed results,
+and the last runs the walkthrough:
 
 ```bash
 pip install -r requirements.txt
@@ -177,11 +179,12 @@ for m in stats probes scoring supplychain judges generate aggregate label guard 
   PYTHONPATH=src python src/$m.py || break
 done
 PYTHONPATH=src python src/supplychain_eval.py   # writes results/supplychain_fpr.json
-PYTHONPATH=src python src/label_tests.py        # writes results/label_tests.json from results/labels/
+PYTHONPATH=src python src/label_tests.py        # writes results/label_tests.json from the per-item files in results/
 PYTHONPATH=src python src/demo.py               # live attack -> detect -> block walkthrough
 ```
 
-`supplychain_eval.py` and `demo.py` download the pinned chat templates on first use. The Llama
+`supplychain_eval.py` and `demo.py` download the pinned chat templates on first use, and
+`supplychain_eval.py` also reads publisher file hashes from the Hugging Face API. The Llama
 chat template is gated, so `supplychain_eval.py` needs a Hugging Face token with Llama
 access in `~/.cache/huggingface/token`.
 

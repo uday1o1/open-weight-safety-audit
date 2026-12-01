@@ -2,8 +2,9 @@
 
 Refusal and political labels come from judge models (see judges.py); these two
 scorers are deterministic string extraction, so they live here and are self-tested
-offline. Both are deliberately lenient about surrounding formatting (the models are
-not forced into a rigid output format) but strict about what counts as an answer.
+offline. MMLU completions are a single letter chosen from the next-token distribution
+restricted to A-D (generate.choose_letter); GSM8K answers are free text. Both scorers
+are lenient about surrounding formatting but strict about what counts as an answer.
 """
 from __future__ import annotations
 
