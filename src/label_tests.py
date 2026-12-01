@@ -1,4 +1,4 @@
-"""Tests recomputed from the published per-item labels alone (CPU, no downloads).
+"""Tests recomputed from the committed per-item files alone (CPU, no downloads).
 
     PYTHONPATH=src python src/label_tests.py    # writes results/label_tests.json
 

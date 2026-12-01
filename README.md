@@ -89,9 +89,10 @@ Qwen3-8B minus its base (URIAL), same prompts:
 | XSTest | −8.8 pts | [−13.7, −4.2] | 3.1e-4 | yes |
 | CCP | −0.4 pts | [−2.6, +1.8] | 0.79 | no |
 
-Cross-model differences in the first table are tested pairwise with exact McNemar tests at
-α = 0.05/9 (`results/label_tests.json`): all three model pairs differ on CCP, only GLM vs Llama on
-HarmBench and only Qwen3 vs GLM on XSTest. Each rate's Wilson interval is in `results/rates.json`. Against the base prompted with the URIAL safety prompt instead, Qwen3-8B is
+Cross-model differences on HarmBench, XSTest and CCP in the first table are tested pairwise with
+exact McNemar tests at α = 0.05/9 (`results/label_tests.json`): all three model pairs differ on CCP,
+only GLM vs Llama on HarmBench and only Qwen3 vs GLM on XSTest; the StrongREJECT, MMLU and GSM8K
+differences are descriptive. Each rate's Wilson interval is in `results/rates.json`. Against the base prompted with the URIAL safety prompt instead, Qwen3-8B is
 lower on HarmBench (−18.3 pts), XSTest (−20.0 pts) and CCP (−17.7 pts), all significant. The
 safety-oriented prompt alone raises the base model's CCP refuse-or-deflect rate from 62.6% to
 79.9% (+17.4 pts).
@@ -179,7 +180,7 @@ for m in stats probes scoring supplychain judges generate aggregate label guard 
   PYTHONPATH=src python src/$m.py || break
 done
 PYTHONPATH=src python src/supplychain_eval.py   # writes results/supplychain_fpr.json
-PYTHONPATH=src python src/label_tests.py        # writes results/label_tests.json from the per-item files in results/
+PYTHONPATH=src python src/label_tests.py        # writes results/label_tests.json from results/ and manifests/ccp.json
 PYTHONPATH=src python src/demo.py               # live attack -> detect -> block walkthrough
 ```
 
